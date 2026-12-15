@@ -2,10 +2,10 @@
 import { TextMorph } from '@/components/ui/text-morph'
 import { ScrollProgress } from '@/components/ui/scroll-progress'
 import { useEffect, useState } from 'react'
+import { WEBSITE_URL } from '@/lib/constants'
 
 function CopyButton() {
   const [text, setText] = useState('Copy')
-  const currentUrl = typeof window !== 'undefined' ? window.location.href : ''
 
   useEffect(() => {
     setTimeout(() => {
@@ -17,7 +17,9 @@ function CopyButton() {
     <button
       onClick={() => {
         setText('Copied')
-        navigator.clipboard.writeText(currentUrl)
+        // Read the path on click: after a client-side navigation the first render
+        // can still see the previous page's URL. Always copy the public link.
+        navigator.clipboard.writeText(WEBSITE_URL + window.location.pathname)
       }}
       className="font-base flex items-center gap-1 text-center text-sm text-zinc-500 transition-colors dark:text-zinc-400"
       type="button"

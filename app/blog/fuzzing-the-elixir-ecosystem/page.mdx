@@ -1,36 +1,12 @@
-export const metadata = {
-  title: 'I fuzzed the Elixir ecosystem for 30 minutes',
-  description:
-    'What happened when I pointed ex_fuzz at the Elixir ecosystem.',
-  alternates: {
-    canonical: '/blog/fuzzing-the-elixir-ecosystem/',
-  },
-  openGraph: {
-    type: 'article',
-    title: 'I fuzzed the Elixir ecosystem for 30 minutes',
-    description:
-      'I took ExFuzz for a test run across the Elixir ecosystem.',
-    url: '/blog/fuzzing-the-elixir-ecosystem/',
-    publishedTime: '2026-12-15',
-    authors: ['Snehil Shah'],
-    images: [
-      {
-        url: '/images/fuzzed-packages.png',
-        width: 2400,
-        height: 1260,
-        alt: 'The Elixir logo surrounded by the names of packages where fuzzing found bugs.',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    creator: '@SnehilShah',
-    title: 'I fuzzed the Elixir ecosystem for 30 minutes',
-    description:
-      'What happened when I pointed ex_fuzz at the Elixir ecosystem.',
-    images: ['/images/fuzzed-packages.png'],
-  },
-}
+import { postMetadata } from '@/lib/posts'
+
+{/* Title and description come from this post's entry in app/data.ts */}
+export const metadata = postMetadata('fuzzing-the-elixir-ecosystem', {
+  url: '/images/fuzzed-packages.png',
+  width: 2400,
+  height: 1260,
+  alt: 'The Elixir logo surrounded by the names of packages where fuzzing found bugs.',
+})
 
 # I fuzzed the Elixir ecosystem for 30 minutes
 

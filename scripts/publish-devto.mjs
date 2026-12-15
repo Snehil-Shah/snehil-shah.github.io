@@ -29,11 +29,11 @@ function toMarkdown(mdx) {
     if (!inFence) {
       // Drop `export const x = { ... }` blocks and imports (MDX-only)
       if (inExport) {
-        if (/^\}\s*;?\s*$/.test(line)) inExport = false
+        if (/^\}\)?\s*;?\s*$/.test(line)) inExport = false
         continue
       }
       if (/^export\s/.test(line)) {
-        if (!/^\}\s*;?\s*$/.test(line) && line.trim().endsWith('{')) inExport = true
+        if (!/^\}\)?\s*;?\s*$/.test(line) && line.trim().endsWith('{')) inExport = true
         continue
       }
       if (/^import\s/.test(line)) continue
@@ -43,10 +43,10 @@ function toMarkdown(mdx) {
 
   let md = out.join('\n')
 
-  // The title is sent separately; drop the page's own H1
-  md = md.replace(/^\s*# .*\n/, '')
   // MDX comments
   md = md.replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
+  // The title is sent separately; drop the page's own H1
+  md = md.replace(/^\s*# .*\n/, '')
   // <Cover src alt caption /> -> image + caption
   md = md.replace(/<Cover\s+([\s\S]*?)\/>/g, (_, attrs) => {
     const get = (k) => attrs.match(new RegExp(`${k}=["']([^"']*)["']`))?.[1] ?? ''

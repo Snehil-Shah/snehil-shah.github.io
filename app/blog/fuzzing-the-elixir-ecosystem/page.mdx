@@ -1,0 +1,113 @@
+export const metadata = {
+  title: 'I fuzzed the Elixir ecosystem for 30 minutes',
+  description:
+    'What happened when I pointed ex_fuzz at the Elixir ecosystem.',
+  alternates: {
+    canonical: '/blog/fuzzing-the-elixir-ecosystem/',
+  },
+  openGraph: {
+    type: 'article',
+    title: 'I fuzzed the Elixir ecosystem for 30 minutes',
+    description:
+      'What happened when I pointed ex_fuzz at the Elixir ecosystem.',
+    url: '/blog/fuzzing-the-elixir-ecosystem/',
+    publishedTime: '2026-12-15',
+    authors: ['Snehil Shah'],
+    images: [
+      {
+        url: '/blog/fuzzing-the-elixir-ecosystem/og.png',
+        width: 1200,
+        height: 630,
+        alt: 'I fuzzed the Elixir ecosystem for 30 minutes',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    creator: '@SnehilShah',
+    title: 'I fuzzed the Elixir ecosystem for 30 minutes',
+    description:
+      'What happened when I pointed ex_fuzz at the Elixir ecosystem.',
+    images: ['/blog/fuzzing-the-elixir-ecosystem/og.png'],
+  },
+}
+
+# I fuzzed the Elixir ecosystem for 30 minutes
+
+I fuzzed 50 targets across popular Elixir and Erlang packages for 30 minutes each, uncovering **132 bugs**: crashes, hangs, wrong results, and even security vulnerabilities, including in Elixir's own code formatter and new type system, and even in OTP's JIT.
+
+<Cover
+  src="/images/fuzzed-packages.png"
+  alt="The Elixir logo surrounded by the names of packages where fuzzing found bugs, including jason, hackney, phoenix_live_view, makeup_elixir and OTP."
+  caption="Every package where ExFuzz found bugs."
+/>
+
+## What's the fuzz about?
+
+Fuzzing is an effective testing technique that runs your code on carefully generated inputs, mutating each one based on how your code reacts to it (the code it reaches and how often, the values it compares against, how long it runs) into more interesting inputs that explore further, with the eventual goal of crashing or failing your code to find edge cases that hand-written tests and property generators miss.
+
+If you have dwelled around the world of systems software in C/C++, Rust, or Go, you've probably met fuzz testing already: it has been continuously hardening our core software infrastructure for decades.
+
+Fuzzing has been largely endorsed by Google since forever: [FuzzBench](https://github.com/google/fuzzbench) sets the de-facto fuzzing research benchmark, and [OSS-Fuzz](https://github.com/google/oss-fuzz), its free infrastructure for continuously fuzzing open-source software, has helped identify and fix over 13,000 vulnerabilities and 50,000 bugs across a 1,000 projects (still growing as we speak).
+
+This is not an endorsement of Google, but an endorsement of fuzz testing and how proven it is in finding faults in software, and why I felt Elixir as an ecosystem can benefit a lot from it.
+
+## So I built ExFuzz
+
+I built [ExFuzz](https://github.com/Snehil-Shah/ex_fuzz) in an attempt to bring decades of research in fuzzing to Elixir, packaged into a quick, easy, and familiar developer experience. If you have used Go, you know how easy and integrated Go's native fuzzing capabilities are with Go's testing framework and native tooling. I wanted the same for ExUnit:
+
+```elixir
+defmodule JasonTest do
+  use ExUnit.Case
+  use ExFuzz
+
+  @tag timeout: 100
+  fuzz "Jason never crashes", data <- binary(), seeds: ["{}", "[1]"] do
+    with {:ok, term} <- Jason.decode(data) do
+      assert Jason.decode!(Jason.encode!(term)) == term
+    end
+  end
+end
+```
+
+ExFuzz is well-integrated with ExUnit, so your fuzz tests can run alongside your regular tests and use the seed corpus as an ever-growing regression suite.
+
+ExFuzz uses a state-of-the-art [LibAFL](https://github.com/AFLplusplus/LibAFL) configuration as its underlying fuzzing engine, which is created by the creators of AFL++, the SOTA on FuzzBench.
+
+## Isn't this just property-based testing?
+
+During the initial release, one of the recurring questions from the Elixir community was: how's it any different from property-based testing, which is already widely adopted across the ecosystem?
+
+Both, although syntactically similar, work towards different goals. Property-based testing is a *sampling-based* approach meant to test if a property generally holds across a sample of random inputs. Fuzzing is an *investigative, mission-driven* approach with the goal of crashing or failing your code. The inputs it generates are *not* random but carefully mutated based on how the code has been reacting to them, so it's able to generate more penetrative inputs as its corpus grows.
+
+So what do you need? **Both**. Property tests check invariants on every run, across your whole codebase. Fuzz tests go deep on code that takes untrusted or structured input, such as parsers, decoders, protocols and templates, where bugs hide behind specific values, to be run in longer nightly/weekly fuzzing sessions.
+
+## Does BEAM need fuzzing?
+
+The BEAM runs a good chunk of the world's critical software, especially in networking. Fuzzing shines at programs like parsers, encoders/decoders, formatters, protocol implementations and template engines, so the BEAM ecosystem has a lot of ground to cover using fuzzing.
+
+To still test out the efficacy, I decided to take ExFuzz on a test run across the ecosystem. I chose targets across popular Elixir and Erlang packages that make good targets for fuzzing. Each one is a fuzz test that fails when a function crashes where it promises a result, when a value doesn't survive a round trip, when formatting its output again changes it, when two implementations disagree, or when an input runs past a timeout.
+
+I fuzzed each target around 30 minutes, recording and stepping around each failure I found. The results were better than I expected.
+
+I found 132 bugs. This includes crashes, wrong results, and even security vulnerabilities. Seven of them were bugs inside the Elixir formatter, two inside its new type system, and another two inside OTP's JIT.
+
+| Kind of bug | Count |
+| --- | --- |
+| Crashes, where a result was promised | 81 |
+| Wrong results: failed round trips, output that doesn't parse, disagreements | 43 |
+| Killed the process or the VM | 4 |
+| Hangs and runaway inputs | 4 |
+| **Total** | **132** |
+
+*The Elixir ecosystem is fast, and a few of these had already been fixed upstream before I could even report them :)*
+
+## Disclosure and adoption
+
+I spent a few days triaging, classifying, verifying, and responsibly disclosing all findings to the maintainers of the respective projects. A few of those projects, like [Solid](https://github.com/edgurgel/solid) and [MDEx](https://github.com/leandrocp/mdex), have also adopted ExFuzz as part of their dev tooling, aiming to regularly fuzz their targets in their CI infra.
+
+This was just 30 minutes though, as I'm not a compute lord, but I feel the results are convincing enough that *yes*, BEAM needs fuzzing.
+
+## You should fuzz too!
+
+If you're looking to adopt fuzzing to harden your own Elixir projects, the ExFuzz documentation and examples make it really easy to start with. You can find all resources to get started on [GitHub](https://github.com/Snehil-Shah/ex_fuzz). I'd be happy to help onboard your projects for continuous fuzzing on your CI infrastructure, so feel free to reach out through any of my channels.

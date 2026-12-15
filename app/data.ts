@@ -25,7 +25,7 @@ type SocialLink = {
 export const BLOG_POSTS: BlogPost[] = [
   {
     title: 'I fuzzed the Elixir ecosystem for 30 minutes',
-    description: 'I took ExFuzz for a test run across the Elixir ecosystem.',
+    description: 'Taking ExFuzz for a test run across the Elixir ecosystem.',
     link: '/blog/fuzzing-the-elixir-ecosystem/',
     date: '2026-12-15',
     uid: 'fuzzing-the-elixir-ecosystem',

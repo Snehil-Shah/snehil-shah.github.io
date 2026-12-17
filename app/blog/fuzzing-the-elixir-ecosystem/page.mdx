@@ -10,7 +10,7 @@ export const metadata = postMetadata('fuzzing-the-elixir-ecosystem', {
 
 # I fuzzed the Elixir ecosystem for 30 minutes
 
-I fuzzed 50 targets across popular Elixir and Erlang packages for 30 minutes each, uncovering **132 bugs**: crashes, hangs, wrong results, and security vulnerabilities, including in Elixir's own code formatter and new type system, and even in OTP's JIT.
+I fuzzed 50 targets across 31 popular Elixir and Erlang packages for 30 minutes each, uncovering **132 bugs**: crashes, hangs, wrong results, and security vulnerabilities, including in Elixir's own code formatter and new type system, and even in OTP's JIT.
 
 <Cover
   src="/images/fuzzed-packages.png"
@@ -62,7 +62,7 @@ So what do you need? **Both**. Property tests check invariants on every run, acr
 
 The BEAM runs a good chunk of the world's critical software, especially in networking. Fuzzing shines at programs like parsers, encoders/decoders, formatters, protocol implementations and template engines, so the BEAM ecosystem has a lot of ground to cover using fuzzing.
 
-To still test out the efficacy, I decided to take ExFuzz on a test run across the ecosystem. I chose targets across popular Elixir and Erlang packages that make good targets for fuzzing. Each one is a fuzz test that fails when a function crashes where it promises a result, when a value doesn't survive a round trip, when formatting its output again changes it, when two implementations disagree, or when an input runs past a timeout.
+To still test out the efficacy, I decided to take ExFuzz on a test run across the ecosystem. I chose 50 targets across 31 popular Elixir and Erlang packages that make good candidates for fuzzing. Each one is a fuzz test that fails when a function crashes where it promises a result, when a value doesn't survive a round trip, when formatting its output again changes it, when two implementations disagree, or when an input runs past a timeout.
 
 I fuzzed each target around 30 minutes, recording and stepping around each failure I found. The results were better than I expected.
 
@@ -80,7 +80,7 @@ I found 132 bugs. This includes crashes, wrong results, and even security vulner
 
 ## Disclosure and adoption
 
-I spent a few days triaging, classifying, verifying, and responsibly disclosing all findings to the maintainers of the respective projects. A few of those projects, like [Solid](https://github.com/edgurgel/solid) and [MDEx](https://github.com/leandrocp/mdex), have also adopted ExFuzz as part of their dev tooling, aiming to regularly fuzz their targets in their CI infra.
+I spent a few days triaging, classifying, verifying, and responsibly disclosing all findings to the maintainers of the respective projects. A few of those projects, like [Solid](https://github.com/edgurgel/solid), [MDEx](https://github.com/leandrocp/mdex), and [Sourceror](https://github.com/doorgan/sourceror), have also adopted ExFuzz as part of their dev tooling, aiming to regularly fuzz their targets in their CI infra.
 
 This was just 30 minutes though, as I'm not a compute lord, but I feel the results are convincing enough that *yes*, BEAM needs fuzzing.
 

@@ -26,7 +26,7 @@ Fuzzing is an effective testing technique that runs your code on carefully gener
 
 If you have dwelled around the world of systems software in C/C++, Rust, or Go, you've probably met fuzz testing already: it has been continuously hardening our core software infrastructure for decades.
 
-Fuzzing has been largely endorsed by Google since forever: [FuzzBench](https://github.com/google/fuzzbench) sets the de-facto fuzzing research benchmark, and [OSS-Fuzz](https://github.com/google/oss-fuzz), its free infrastructure for continuously fuzzing open-source software, has helped identify and fix over 13,000 vulnerabilities and 50,000 bugs across a 1,000 projects (still growing as we speak).
+Fuzzing has been largely endorsed by Google since forever: [FuzzBench](https://github.com/google/fuzzbench) sets the de-facto fuzzing research benchmark, and [OSS-Fuzz](https://github.com/google/oss-fuzz), its free infrastructure for continuously fuzzing open-source software, has helped identify and fix over 13,000 vulnerabilities and 50,000 bugs across 1,000 projects (still growing as we speak).
 
 This is not an endorsement of Google, but an endorsement of fuzz testing and how proven it is in finding faults in software, and why I felt Elixir as an ecosystem can benefit a lot from it.
 
@@ -79,6 +79,30 @@ I found 132 bugs. This includes crashes, wrong results, and even security vulner
 | **Total** | **132** |
 
 *The Elixir ecosystem is fast, and a few of these had already been fixed upstream before I could even report them :)*
+
+### What did these bugs look like?
+
+**Crashes** were the most common: a function that should return a result, or at least a proper error, raises something unexpected instead.
+
+- Elixir's new type checker crashes while compiling perfectly valid code that pins a variable bound to a stacktrace entry ([elixir#16298](https://github.com/elixir-lang/elixir/issues/16298)).
+- Phoenix LiveView's HTML formatter blows up with a `MatchError` on a half-typed `<%`, instead of pointing out the syntax error ([phoenix_live_view#4531](https://github.com/phoenixframework/phoenix_live_view/issues/4531)).
+- hackney, the HTTP client under HTTPoison, crashes on a URL starting with `:`, instead of returning an error ([hackney#1055](https://github.com/benoitc/hackney/issues/1055)).
+
+**Wrong results** are assertion failures that caught logic bugs: a value doesn't survive a round trip, formatted output stops parsing, or a library breaks its own spec.
+
+- Poison decodes `1.5e1` as the integer `15`, but `1.50e1` as the float `15.0` ([poison#234](https://github.com/devinus/poison/issues/234)).
+- `mix format` turns valid code like `0..\n..` into `0....`, which doesn't even parse ([elixir#16300](https://github.com/elixir-lang/elixir/issues/16300)).
+- Statistex, the statistics library behind Benchee, can report a percentile larger than the largest sample once numbers go past 2^53 ([statistex#16](https://github.com/bencheeorg/statistex/issues/16)).
+
+**Killing the process or the VM** is rarer, but worse: a call takes down the process, or the entire VM.
+
+- toml's `decode/1` kills the process on `"\U0001F60"`, a Unicode escape one digit short ([toml-elixir#48](https://github.com/bitwalker/toml-elixir/issues/48)).
+- While instrumenting idna for fuzzing, ExFuzz tripped an OTP JIT bug where loading a function with lots of clauses aborts the whole VM on ARM64 machines ([otp#12418](https://github.com/erlang/otp/issues/12418)).
+
+**Hangs** are inputs that make a function run far longer than it should, eventually getting caught by ExFuzz's timeouts.
+
+- Spitfire never returns on `fn->->`, and its memory passes 200 MB in about 5 seconds ([spitfire#153](https://github.com/elixir-tools/spitfire/issues/153)).
+- makeup_elixir, the syntax highlighter behind ExDoc, takes time that doubles with every `{` in `%{{{…` when an invalid UTF-8 byte follows. Twenty braces take about 4 seconds ([makeup_elixir#42](https://github.com/elixir-makeup/makeup_elixir/issues/42)).
 
 ## Disclosure and adoption
 

@@ -26,13 +26,13 @@ Fuzzing is an effective testing technique that runs your code on carefully gener
 
 If you have dwelled around the world of systems software in C/C++, Rust, or Go, you've probably met fuzz testing already: it has been continuously hardening our core software infrastructure for decades.
 
-Fuzzing has been largely endorsed by Google since forever: [FuzzBench](https://github.com/google/fuzzbench) sets the de-facto fuzzing research benchmark, and [OSS-Fuzz](https://github.com/google/oss-fuzz), its free infrastructure for continuously fuzzing open-source software, has helped identify and fix over 13,000 vulnerabilities and 50,000 bugs across 1,000 projects (still growing as we speak).
+Fuzzing has been largely endorsed by Google since forever: [FuzzBench](https://github.com/google/fuzzbench) sets the de-facto fuzzing research benchmark, and [OSS-Fuzz](https://github.com/google/oss-fuzz), their free infrastructure for continuously fuzzing open-source software, has helped identify and fix over 13,000 vulnerabilities and 50,000 bugs across 1,000 projects (still growing as we speak).
 
 This is not an endorsement of Google, but an endorsement of fuzz testing and how proven it is in finding faults in software, and why I felt Elixir as an ecosystem can benefit a lot from it.
 
 ## So I built ExFuzz
 
-I built [ExFuzz](https://github.com/Snehil-Shah/ex_fuzz) in an attempt to bring decades of research in fuzzing to Elixir, packaged into a quick, easy, and familiar developer experience. If you have used Go, you know how easy and integrated Go's native fuzzing capabilities are with Go's testing framework and native tooling. I wanted the same for ExUnit:
+I built [ExFuzz](https://github.com/Snehil-Shah/ex_fuzz) in an attempt to bring decades of research in fuzzing to Elixir, packaged into a quick, easy, and familiar developer experience. If you have used Go, you know how easy and integrated Go's native fuzzing capabilities are with Go's testing framework and native tooling. I wanted the same experience for Elixir's dev tooling:
 
 ```elixir
 defmodule JasonTest do
@@ -50,7 +50,7 @@ end
 
 ExFuzz is well-integrated with ExUnit, so your fuzz tests can run alongside your regular tests and use the seed corpus as an ever-growing regression suite.
 
-ExFuzz uses a state-of-the-art [LibAFL](https://github.com/AFLplusplus/LibAFL) configuration as its underlying fuzzing engine, which is created by the creators of AFL++, the SOTA on FuzzBench.
+ExFuzz uses a state-of-the-art [LibAFL](https://github.com/AFLplusplus/LibAFL) configuration as its underlying fuzzing engine, which is created by the creators of AFL++, the SOTA on [FuzzBench](https://github.com/google/fuzzbench).
 
 ## Isn't this just property-based testing?
 
